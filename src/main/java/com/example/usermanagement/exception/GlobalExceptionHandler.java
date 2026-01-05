@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -16,6 +17,7 @@ import com.example.usermanagement.dto.response.RestApiResponse;
 import com.example.usermanagement.util.ResponseUtil;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import javax.naming.AuthenticationException;
 import java.util.List;
 
 @RestControllerAdvice
@@ -71,6 +73,24 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(ResponseUtil.error(errors, "validation failed"));
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<RestApiResponse<Void>> handleBadCredentials(BadCredentialsException ex) {
+        logger.warn("Authentication failed: Invalid credentials");
+
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(ResponseUtil.error("authentication failed", "Invalid email or password"));
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<RestApiResponse<Void>> handleAuthenticationException(AuthenticationException ex) {
+        logger.warn("Authentication failed: {}", ex.getMessage());
+
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(ResponseUtil.error("authentication failed", "Invalid credentials"));
     }
 
     @ExceptionHandler(Exception.class)

@@ -19,6 +19,7 @@ CREATE TABLE usr (
      usr_id VARCHAR(30) PRIMARY KEY DEFAULT generate_usr_id(),
      usr_name VARCHAR(255) NOT NULL,
      usr_email VARCHAR(255) NOT NULL UNIQUE,
+     usr_password VARCHAR(255) NOT NULL,
      cre_dt TIMESTAMP DEFAULT NOW(),
      upd_dt TIMESTAMP DEFAULT NOW()
 );

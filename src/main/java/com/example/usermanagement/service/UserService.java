@@ -11,9 +11,13 @@ public interface UserService {
 
     User findById(String userId);
 
+    User findByEmail(String userEmail);
+
     User create(CreateUserDto createUser);
 
     User update(String userId, UpdateUserDto updateUserDto);
+
+    boolean existsByEmail(String userEmail);
 
     void deleteById(String userId);
 }

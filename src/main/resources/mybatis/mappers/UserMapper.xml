@@ -8,13 +8,26 @@
         <id column="usr_id" property="id"/>
         <result column="usr_name" property="name"/>
         <result column="usr_email" property="email"/>
+        <result column="usr_password" property="password"/>
         <result column="cre_dt" property="createdAt"/>
         <result column="upd_dt" property="updatedAt"/>
     </resultMap>
 
     <insert id="insert" parameterType="User">
-        INSERT INTO usr (usr_name, usr_email, cre_dt, upd_dt)
-        VALUES (#{name}, #{email}, NOW(), NOW())
+        INSERT INTO usr (
+            usr_name,
+            usr_email,
+            usr_password,
+            cre_dt,
+            upd_dt
+        )
+        VALUES (
+            #{name},
+            #{email},
+            #{password},
+            NOW(),
+            NOW()
+        )
     </insert>
 
     <update id="update" parameterType="User">
@@ -30,20 +43,41 @@
     </delete>
 
     <select id="findById" resultMap="UserResultMap" parameterType="string">
-        SELECT usr_id, usr_name, usr_email, cre_dt, upd_dt
+        SELECT
+            usr_id,
+            usr_name,
+            usr_email,
+            cre_dt,
+            upd_dt
         FROM usr
         WHERE usr_id = #{id}
     </select>
 
     <select id="findByEmail" parameterType="string" resultMap="UserResultMap">
-        SELECT usr_id, usr_name, usr_email, cre_dt, upd_dt
+        SELECT
+            usr_id,
+            usr_name,
+            usr_email,
+            usr_password,
+            cre_dt,
+            upd_dt
         FROM usr
         WHERE usr_email = #{email}
     </select>
 
-    <select id="findAll" resultMap="UserResultMap">
-        SELECT usr_id, usr_name, usr_email, cre_dt, upd_dt
+    <select id="findAll" parameterType="string" resultMap="UserResultMap">
+        SELECT
+            usr_id,
+            usr_name,
+            usr_email,
+            cre_dt,
+            upd_dt
         FROM usr
+        WHERE usr_email != #{email}
+    </select>
+
+    <select id="existsByEmail" parameterType="string" resultType="boolean">
+        SELECT EXISTS(SELECT 1 FROM usr WHERE usr_email = #{email})
     </select>
 
 </mapper>

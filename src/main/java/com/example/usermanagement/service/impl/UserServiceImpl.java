@@ -2,6 +2,9 @@ package com.example.usermanagement.service.impl;
 
 import java.util.List;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.example.usermanagement.dto.user.CreateUserDto;
@@ -15,14 +18,19 @@ import com.example.usermanagement.service.UserService;
 @Service
 public class UserServiceImpl implements UserService {
     private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserServiceImpl(UserMapper userMapper) {
+    public UserServiceImpl(UserMapper userMapper, PasswordEncoder passwordEncoder) {
         this.userMapper = userMapper;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     public List<User> findAll() {
-        return this.userMapper.findAll();
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String currentUserEmail = authentication.getName();
+
+        return this.userMapper.findAll(currentUserEmail);
     }
 
     @Override
@@ -35,15 +43,23 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public User findByEmail(String userEmail) {
+        return this.userMapper.findByEmail(userEmail);
+    }
+
+    @Override
     public User create(CreateUserDto createUserDto) {
-        User existUser = this.userMapper.findByEmail(createUserDto.getEmail());
-        if (existUser != null) {
+        if (this.userMapper.existsByEmail(createUserDto.getEmail())) {
             throw new ConflictException("user already exists with email: " + createUserDto.getEmail());
         }
 
         User newUser = new User();
         newUser.setName(createUserDto.getName());
         newUser.setEmail(createUserDto.getEmail());
+
+        String hashedPassword = passwordEncoder.encode(createUserDto.getPassword());
+
+        newUser.setPassword(hashedPassword);
 
         this.userMapper.insert(newUser);
 
@@ -71,6 +87,11 @@ public class UserServiceImpl implements UserService {
         this.userMapper.update(existingUser);
 
         return this.userMapper.findByEmail(existingUser.getEmail());
+    }
+
+    @Override
+    public boolean existsByEmail(String userEmail) {
+        return userMapper.existsByEmail(userEmail);
     }
 
     @Override

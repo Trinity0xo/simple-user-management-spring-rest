@@ -8,7 +8,7 @@ import com.example.usermanagement.model.User;
 
 @Mapper
 public interface UserMapper {
-    List<User> findAll();
+    List<User> findAll(String currentUser);
 
     User findById(String userId);
 
@@ -19,4 +19,6 @@ public interface UserMapper {
     void update(User user);
 
     void delete(String userId);
+
+    boolean existsByEmail(String email);
 }
